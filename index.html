@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Telugu–Hindi Alphabet Memory Game (47 Pairs)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(0,0,0,0.15);
+            border-radius: 20px;
+            padding: 20px 18px 26px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 2.1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.9;
+            margin-bottom: 18px;
+            font-size: 0.98rem;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .menu-section, .game-section {
+            margin-top: 10px;
+        }
+
+        .menu-section {
+            display: block;
+        }
+
+        .game-section {
+            display: none;
+        }
+
+        .panel {
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 14px 12px;
+            margin-bottom: 12px;
+        }
+
+        .mode-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 0.95rem;
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+            min-width: 70px;
+        }
+
+        input[type="text"] {
+            border-radius: 10px;
+        }
+
+        .small-note {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #ffffff;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+
+        button.primary {
+            background: #f5576c;
+            color: #fff;
+        }
+
+        button.small {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            box-shadow: none;
+            background: rgba(255,255,255,0.9);
+        }
+
+        button.small:hover {
+            box-shadow: none;
+            transform: none;
+        }
+
+        .pair-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .pair-row span.arrow {
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .pair-row input {
+            width: 100%;
+        }
+
+        .pair-row button {
+            padding: 4px 8px;
+        }
+
+        .custom-info {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .grid.cols-3 { grid-template-columns: repeat(3, minmax(80px, 120px)); }
+        .grid.cols-4 { grid-template-columns: repeat(4, minmax(80px, 120px)); }
+        .grid.cols-5 { grid-template-columns: repeat(5, minmax(80px, 120px)); }
+        .grid.cols-6 { grid-template-columns: repeat(6, minmax(70px, 110px)); }
+
+        .card {
+            position: relative;
+            width: 100%;
+            padding-top: 120%;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            transform-style: preserve-3d;
+            transition: transform 0.4s;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transform: rotateY(180deg);
+        }
+
+        .card-symbol {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-lang {
+            font-size: 0.85rem;
+            opacity: 0.88;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 8px;
+            min-height: 1.3em;
+            font-size: 0.98rem;
+        }
+
+        .hint {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 0.83rem;
+            opacity: 0.85;
+            font-style: italic;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 16px 12px 24px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AKELLA N V SYAM PRASAD (SCHOOL ASSISTANT,HINDI)</h1>
+    <p class="subtitle">
+        Telugu–Hindi Alphabet Memory Game with custom timer & activity timer
+    </p>
+
+    <!-- MAIN MENU -->
+    <div id="menuSection" class="menu-section">
+        <div class="panel">
+            <div class="section-title">1️⃣ Choose Source</div>
+            <div class="mode-row">
+                <label>
+                    <input type="radio" name="sourceMode" value="master" checked>
+                    Use Master List (47 Telugu–Hindi pairs)
+                </label>
+            </div>
+            <div id="masterOptions" class="panel" style="margin-top: 8px;">
+                <div class="section-title">Master Pairs Options</div>
+                <div class="mode-row">
+                    <label for="masterPairCount">Number of pairs to use (1–47):</label>
+                    <input type="number" id="masterPairCount" min="1" max="47" value="10">
+                </div>
+                <p class="small-note">
+                    Example: 10 pairs → 20 cards in the game, shuffled every time.
+                </p>
+            </div>
+
+            <div class="mode-row" style="margin-top: 10px;">
+                <label>
+                    <input type="radio" name="sourceMode" value="custom">
+                    Remove all & use my own custom pairs
+                </label>
+            </div>
+            <div id="customOptions" class="panel" style="margin-top: 8px; display: none;">
+                <div class="section-title">Custom Pairs</div>
+                <p class="small-note">
+                    Add as many pairs as you like. Each row is one pair (Telugu ↔ Hindi). The game will use <b>all</b> valid pairs you enter.
+                </p>
+                <div id="customPairsContainer"></div>
+                <div class="btn-row">
+                    <button class="small" onclick="addCustomPairRow()">➕ Add Pair Row</button>
+                    <button class="small" onclick="clearCustomPairs()">🗑 Remove All Custom Pairs</button>
+                </div>
+                <p class="custom-info">
+                    Total custom pairs: <span id="customPairCount">0</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- TIMER OPTIONS -->
+        <div class="panel">
+            <div class="section-title">2️⃣ Timer Options</div>
+            <div class="mode-row">
+                <label for="customTimerMinutes">Custom countdown timer (minutes, 0 = no limit):</label>
+                <input type="number" id="customTimerMinutes" min="0" max="120" value="0">
+            </div>
+            <p class="small-note">
+                ⏱ Custom Timer: counts down from the time you set.<br>
+                🕒 Activity Timer: always counts total play time for that game.
+            </p>
+        </div>
+
+        <div class="panel">
+            <div class="section-title">3️⃣ Start</div>
+            <div class="btn-row">
+                <button class="primary" onclick="startGameFromMenu()">▶ Start Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SECTION -->
+    <div id="gameSection" class="game-section">
+        <div class="panel">
+            <div class="stats-row">
+                <div>Flips: <b><span id="flipCount">0</span></b></div>
+                <div>Matches: <b><span id="matchCount">0</span>/<span id="totalPairs">0</span></b></div>
+                <div>Cards: <b><span id="cardCountLabel">0</span></b></div>
+                <div>Activity Time: <b><span id="activityTime">00:00</span></b></div>
+                <div>Custom Timer: <b><span id="customTime">--:--</span></b></div>
+            </div>
+            <div class="btn-row">
+                <button class="primary" onclick="restartGame()">🔁 Restart (Shuffle)</button>
+                <button onclick="backToMenu()">⬅ Back to Main Menu</button>
+            </div>
+        </div>
+
+        <div id="grid" class="grid cols-4"></div>
+
+        <p class="hint">
+            Tip: Match one Telugu letter with its corresponding Hindi letter. Restart always gives a new random arrangement. 🎯
+        </p>
+        <p id="message" class="message"></p>
+    </div>
+</div>
+
+<script>
+    // 47 MASTER TELUGU–HINDI PAIRS
+    const masterPairs = [
+        { id: 1,  telugu: "అ",  hindi: "अ" },
+        { id: 2,  telugu: "ఆ",  hindi: "आ" },
+        { id: 3,  telugu: "ఇ",  hindi: "इ" },
+        { id: 4,  telugu: "ఈ",  hindi: "ई" },
+        { id: 5,  telugu: "ఉ",  hindi: "उ" },
+        { id: 6,  telugu: "ఊ",  hindi: "ऊ" },
+        { id: 7,  telugu: "ఋ",  hindi: "ऋ" },
+        { id: 8,  telugu: "ఎ",  hindi: "ए" },
+        { id: 9,  telugu: "ఐ",  hindi: "ऐ" },
+        { id: 10, telugu: "ఓ",  hindi: "ओ" },
+        { id: 11, telugu: "ఔ",  hindi: "औ" },
+        { id: 12, telugu: "అం", hindi: "अं" },
+        { id: 13, telugu: "అః", hindi: "अः" },
+        { id: 14, telugu: "క",  hindi: "क" },
+        { id: 15, telugu: "ఖ",  hindi: "ख" },
+        { id: 16, telugu: "గ",  hindi: "ग" },
+        { id: 17, telugu: "ఘ",  hindi: "घ" },
+        { id: 18, telugu: "చ",  hindi: "च" },
+        { id: 19, telugu: "ఛ",  hindi: "छ" },
+        { id: 20, telugu: "జ",  hindi: "ज" },
+        { id: 21, telugu: "ఝ",  hindi: "झ" },
+        { id: 22, telugu: "ట",  hindi: "ट" },
+        { id: 23, telugu: "ఠ",  hindi: "ठ" },
+        { id: 24, telugu: "డ",  hindi: "ड" },
+        { id: 25, telugu: "ఢ",  hindi: "ढ" },
+        { id: 26, telugu: "ణ",  hindi: "ण" },
+        { id: 27, telugu: "త",  hindi: "त" },
+        { id: 28, telugu: "థ",  hindi: "थ" },
+        { id: 29, telugu: "ద",  hindi: "द" },
+        { id: 30, telugu: "ధ",  hindi: "ध" },
+        { id: 31, telugu: "న",  hindi: "न" },
+        { id: 32, telugu: "ప",  hindi: "प" },
+        { id: 33, telugu: "ఫ",  hindi: "फ" },
+        { id: 34, telugu: "బ",  hindi: "ब" },
+        { id: 35, telugu: "భ",  hindi: "भ" },
+        { id: 36, telugu: "మ",  hindi: "म" },
+        { id: 37, telugu: "య",  hindi: "य" },
+        { id: 38, telugu: "ర",  hindi: "र" },
+        { id: 39, telugu: "ల",  hindi: "ल" },
+        { id: 40, telugu: "వ",  hindi: "व" },
+        { id: 41, telugu: "శ",  hindi: "श" },
+        { id: 42, telugu: "ష",  hindi: "ष" },
+        { id: 43, telugu: "స",  hindi: "स" },
+        { id: 44, telugu: "హ",  hindi: "ह" },
+        { id: 45, telugu: "త్ర", hindi: "त्र" },
+        { id: 46, telugu: "జ్ఞ", hindi: "ज्ञ" },
+        { id: 47, telugu: "శ్ర", hindi: "श्र" }
+    ];
+
+    // DOM elements
+    const menuSection    = document.getElementById('menuSection');
+    const gameSection    = document.getElementById('gameSection');
+    const customOptions  = document.getElementById('customOptions');
+    const masterOptions  = document.getElementById('masterOptions');
+    const customPairsContainer = document.getElementById('customPairsContainer');
+    const customPairCountEl    = document.getElementById('customPairCount');
+
+    const gridEl        = document.getElementById('grid');
+    const flipCountEl   = document.getElementById('flipCount');
+    const matchCountEl  = document.getElementById('matchCount');
+    const totalPairsEl  = document.getElementById('totalPairs');
+    const cardCountLabel= document.getElementById('cardCountLabel');
+    const messageEl     = document.getElementById('message');
+
+    const activityTimeEl = document.getElementById('activityTime');
+    const customTimeEl   = document.getElementById('customTime');
+    const customTimerMinutesInput = document.getElementById('customTimerMinutes');
+
+    // Game state
+    let gamePairs = [];       // array of {id, telugu, hindi}
+    let tiles = [];           // cards on board
+    let firstFlipped = null;  // index
+    let isBusy = false;
+    let flipCount = 0;
+    let matchCount = 0;
+    let totalPairs = 0;
+
+    // Timer state
+    let customSeconds = 0;        // countdown total seconds
+    let timeLeft = 0;             // seconds remaining in countdown
+    let activitySeconds = 0;      // total elapsed seconds
+    let customTimerInterval = null;
+    let activityTimerInterval = null;
+    let timeUp = false;
+
+    // Utility: shuffle
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // Utility: format seconds to mm:ss
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        const mm = m < 10 ? "0" + m : "" + m;
+        const ss = s < 10 ? "0" + s : "" + s;
+        return mm + ":" + ss;
+    }
+
+    function updateTimerDisplays() {
+        activityTimeEl.textContent = formatTime(activitySeconds);
+        if (customSeconds > 0) {
+            customTimeEl.textContent = formatTime(timeLeft);
+        } else {
+            customTimeEl.textContent = "--:--";
+        }
+    }
+
+    function clearTimers() {
+        if (activityTimerInterval) {
+            clearInterval(activityTimerInterval);
+            activityTimerInterval = null;
+        }
+        if (customTimerInterval) {
+            clearInterval(customTimerInterval);
+            customTimerInterval = null;
+        }
+    }
+
+    function startTimers() {
+        // Reset
+        clearTimers();
+        activitySeconds = 0;
+        timeLeft = customSeconds;
+        timeUp = false;
+        updateTimerDisplays();
+
+        // Activity timer (always on in game)
+        activityTimerInterval = setInterval(() => {
+            activitySeconds++;
+            updateTimerDisplays();
+        }, 1000);
+
+        // Custom countdown timer (only if > 0)
+        if (customSeconds > 0) {
+            customTimerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerDisplays();
+                    clearInterval(customTimerInterval);
+                    customTimerInterval = null;
+                    timeUp = true;
+                    messageEl.textContent = "⏰ Time's up! Click Restart to try again.";
+                } else {
+                    updateTimerDisplays();
+                }
+            }, 1000);
+        }
+    }
+
+    // Handle mode switch
+    function onSourceModeChange() {
+        const mode = document.querySelector('input[name="sourceMode"]:checked').value;
+        if (mode === 'master') {
+            masterOptions.style.display = 'block';
+            customOptions.style.display = 'none';
+        } else {
+            masterOptions.style.display = 'none';
+            customOptions.style.display = 'block';
+        }
+    }
+
+    document.querySelectorAll('input[name="sourceMode"]').forEach(r => {
+        r.addEventListener('change', onSourceModeChange);
+    });
+
+    // Custom pairs helpers
+    function addCustomPairRow(teluguValue = "", hindiValue = "") {
+        const row = document.createElement('div');
+        row.className = 'pair-row';
+
+        const telInput = document.createElement('input');
+        telInput.type = 'text';
+        telInput.placeholder = 'Telugu';
+        telInput.value = teluguValue;
+
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'arrow';
+        arrowSpan.textContent = '↔';
+
+        const hinInput = document.createElement('input');
+        hinInput.type = 'text';
+        hinInput.placeholder = 'Hindi';
+        hinInput.value = hindiValue;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'small';
+        removeBtn.textContent = '✖';
+        removeBtn.onclick = () => {
+            row.remove();
+            updateCustomPairCount();
+        };
+
+        row.appendChild(telInput);
+        row.appendChild(arrowSpan);
+        row.appendChild(hinInput);
+        row.appendChild(removeBtn);
+
+        customPairsContainer.appendChild(row);
+        updateCustomPairCount();
+    }
+
+    function clearCustomPairs() {
+        customPairsContainer.innerHTML = "";
+        updateCustomPairCount();
+    }
+
+    function updateCustomPairCount() {
+        const rows = Array.from(customPairsContainer.children);
+        let count = 0;
+        rows.forEach(row => {
+            const inputs = row.querySelectorAll('input');
+            const t = inputs[0].value.trim();
+            const h = inputs[1].value.trim();
+            if (t && h) count++;
+        });
+        customPairCountEl.textContent = count;
+    }
+
+    // Read custom pairs from UI
+    function getCustomPairsFromUI() {
+        const rows = Array.from(customPairsContainer.children);
+        const pairs = [];
+        let nextId = 1000; // id for custom
+        rows.forEach(row => {
+            const inputs = row.querySelectorAll('input');
+            const t = inputs[0].value.trim();
+            const h = inputs[1].value.trim();
+            if (t && h) {
+                pairs.push({
+                    id: nextId++,
+                    telugu: t,
+                    hindi: h
+                });
+            }
+        });
+        return pairs;
+    }
+
+    // Start game from menu
+    function startGameFromMenu() {
+        const mode = document.querySelector('input[name="sourceMode"]:checked').value;
+
+        if (mode === 'master') {
+            let num = parseInt(document.getElementById('masterPairCount').value, 10);
+            if (isNaN(num) || num < 1) num = 1;
+            if (num > 47) num = 47;
+            document.getElementById('masterPairCount').value = num;
+
+            const chosen = shuffleArray(masterPairs).slice(0, num);
+            gamePairs = chosen;
+        } else {
+            const pairs = getCustomPairsFromUI();
+            if (pairs.length === 0) {
+                alert("Please add at least one valid custom pair (both Telugu and Hindi).");
+                return;
+            }
+            gamePairs = pairs;
+        }
+
+        
+        
+let secs = parseInt(customTimerMinutesInput.value, 10);
+if (isNaN(secs) || secs < 0) secs = 0;
+customTimerMinutesInput.value = secs;
+customSeconds = secs;   // no *60 now
+
+        menuSection.style.display = 'none';
+        gameSection.style.display = 'block';
+        createBoard();
+    }
+
+    // Back to main menu
+    function backToMenu() {
+        clearTimers();
+        gameSection.style.display = 'none';
+        menuSection.style.display = 'block';
+        messageEl.textContent = "";
+        gridEl.innerHTML = "";
+        activityTimeEl.textContent = "00:00";
+        customTimeEl.textContent   = "--:--";
+    }
+
+    // Restart same settings (same pairs, new random layout)
+    function restartGame() {
+        if (!gamePairs || gamePairs.length === 0) return;
+        createBoard();
+    }
+
+    // Build game board
+    function createBoard() {
+        totalPairs = gamePairs.length;
+        flipCount = 0;
+        matchCount = 0;
+        tiles = [];
+        firstFlipped = null;
+        isBusy = false;
+        timeUp = false;
+
+        // make tiles: each pair → Telugu + Hindi tile
+        gamePairs.forEach(pair => {
+            tiles.push({
+                pairId: pair.id,
+                symbol: pair.telugu,
+                lang: "Telugu",
+                matched: false
+            });
+            tiles.push({
+                pairId: pair.id,
+                symbol: pair.hindi,
+                lang: "Hindi",
+                matched: false
+            });
+        });
+
+        tiles = shuffleArray(tiles);
+
+        // update stats
+        flipCountEl.textContent = flipCount;
+        matchCountEl.textContent = matchCount;
+        totalPairsEl.textContent = totalPairs;
+        cardCountLabel.textContent = tiles.length;
+        messageEl.textContent = "";
+
+        // set grid columns depending on card count
+        const count = tiles.length;
+        gridEl.className = 'grid';
+        if (count <= 12)      gridEl.classList.add('cols-3');
+        else if (count <= 16) gridEl.classList.add('cols-4');
+        else if (count <= 25) gridEl.classList.add('cols-5');
+        else                  gridEl.classList.add('cols-6');
+
+        // render cards
+        gridEl.innerHTML = "";
+        tiles.forEach((tile, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.index = index;
+
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-face card-front"></div>
+                    <div class="card-face card-back">
+                        <div class="card-symbol">${tile.symbol}</div>
+                        <div class="card-lang">${tile.lang}</div>
+                    </div>
+                </div>
+            `;
+
+            card.addEventListener('click', () => onCardClick(index));
+            gridEl.appendChild(card);
+        });
+
+        // start timers for this board
+        startTimers();
+    }
+
+    // Handle card click
+    function onCardClick(index) {
+        if (isBusy || timeUp) return;
+        const tile = tiles[index];
+        const cardEl = gridEl.children[index];
+
+        if (tile.matched || cardEl.classList.contains('flipped')) return;
+
+        cardEl.classList.add('flipped');
+
+        if (firstFlipped === null) {
+            firstFlipped = index;
+        } else {
+            flipCount++;
+            flipCountEl.textContent = flipCount;
+            checkMatch(firstFlipped, index);
+            firstFlipped = null;
+        }
+    }
+
+    // Check match between two tiles
+    function checkMatch(i1, i2) {
+        const tile1 = tiles[i1];
+        const tile2 = tiles[i2];
+
+        if (tile1.pairId === tile2.pairId && tile1.lang !== tile2.lang) {
+            // correct pair
+            tile1.matched = true;
+            tile2.matched = true;
+            matchCount++;
+            matchCountEl.textContent = matchCount;
+
+            if (matchCount === totalPairs) {
+                clearTimers();
+                messageEl.textContent = `🎉 Superb! You matched all ${totalPairs} pairs in ${flipCount} flips and ${formatTime(activitySeconds)}.`;
+            }
+        } else {
+            isBusy = true;
+            setTimeout(() => {
+                const card1 = gridEl.children[i1];
+                const card2 = gridEl.children[i2];
+                if (!tiles[i1].matched) card1.classList.remove('flipped');
+                if (!tiles[i2].matched) card2.classList.remove('flipped');
+                isBusy = false;
+            }, 700);
+        }
+    }
+
+    // Initial setup: show master mode and a single empty custom row
+    (function init() {
+        onSourceModeChange();      // set correct panel visibility
+        addCustomPairRow();        // at least one custom row ready
+    })();
+</script>
+</body>
+</html>
